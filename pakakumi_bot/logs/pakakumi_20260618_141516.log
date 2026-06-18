@@ -1,0 +1,5 @@
+2026-06-18 14:15:16,846 [INFO] browser: Browser launched (headless=True)
+2026-06-18 14:15:26,724 [INFO] browser: Clicked login link
+2026-06-18 14:15:27,357 [INFO] browser: Filled phone
+2026-06-18 14:15:27,382 [INFO] browser: Filled password
+2026-06-18 14:15:27,860 [INFO] browser: Clicked submit

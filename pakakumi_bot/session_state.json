@@ -1,0 +1,15 @@
+{
+  "daily": {
+    "date": "2026-06-18",
+    "total_bets": 0,
+    "total_loss": 0.0
+  },
+  "last_session": {
+    "timestamp": 1781784011.5179365,
+    "balance": 96.0,
+    "profit": 32.6,
+    "wins": 4,
+    "losses": 0,
+    "win_rate": 100.0
+  }
+}

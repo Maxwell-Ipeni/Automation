@@ -1,0 +1,27 @@
+{
+  "rounds": [
+    {
+      "win": true,
+      "target": 1.42,
+      "crash": 2.0,
+      "balance": 114.2,
+      "score": 100
+    },
+    {
+      "win": true,
+      "target": 1.42,
+      "crash": 1.5,
+      "balance": 128.4,
+      "score": 100
+    },
+    {
+      "win": false,
+      "target": 1.42,
+      "crash": 0,
+      "balance": 118.4,
+      "score": 0
+    }
+  ],
+  "adjustments": 0,
+  "timestamp": 1781775464.7013397
+}

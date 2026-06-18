@@ -1,0 +1,10 @@
+2026-06-18 13:40:03,660 [INFO] browser: Browser launched (headless=False)
+2026-06-18 13:40:13,348 [INFO] browser: Clicked login link
+2026-06-18 13:40:14,020 [INFO] browser: Filled phone
+2026-06-18 13:40:14,071 [INFO] browser: Filled password
+2026-06-18 13:40:14,477 [INFO] browser: Clicked submit
+2026-06-18 13:40:24,481 [ERROR] browser: Login error: Page.wait_for_selector: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("a:has-text('KES')") to be visible
+
+2026-06-18 13:50:02,551 [WARNING] browser: Close error: Browser.close: Connection closed while reading from the driver

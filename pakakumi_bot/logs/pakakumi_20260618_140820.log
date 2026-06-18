@@ -1,0 +1,9 @@
+2026-06-18 14:08:22,579 [INFO] browser: Browser launched (headless=True)
+2026-06-18 14:08:31,679 [INFO] browser: Clicked login link
+2026-06-18 14:08:32,336 [INFO] browser: Filled phone
+2026-06-18 14:08:32,370 [INFO] browser: Filled password
+2026-06-18 14:08:32,787 [INFO] browser: Clicked submit
+2026-06-18 14:09:04,882 [ERROR] browser: Login error: Page.wait_for_selector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("text=/KES\\s*[\\d,]+(?:\\.[\\d]+)?/") to be visible
+
