@@ -1,0 +1,113 @@
+2026-06-20 18:53:10,030 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-20 18:53:16,739 [INFO] WDM: ====== WebDriver manager ======
+2026-06-20 18:53:16,804 [INFO] WDM: Driver [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178/chromedriver-linux64/chromedriver] found in cache by browser version
+2026-06-20 18:53:18,113 [INFO] browser: Browser started
+2026-06-20 18:53:52,295 [INFO] browser: Login successful
+2026-06-20 18:56:55,263 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 18:57:01,338 [INFO] strategy: LOSS: R1 KES 10 @ 2.50x → 1.24x (bal: KES 35.24)
+2026-06-20 18:58:55,511 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 18:59:07,900 [INFO] strategy: LOSS: R2 KES 10 @ 2.50x → 1.88x (bal: KES 25.24)
+2026-06-20 18:59:56,608 [INFO] browser: Bet placed: KES 10 @ 1.75x
+2026-06-20 19:00:18,791 [INFO] strategy: WIN: R3 KES 10 @ 1.75x → 3.36x (profit: KES +7.50, bal: KES 32.74)
+2026-06-20 19:00:25,116 [INFO] browser: Bet placed: KES 10 @ 1.75x
+2026-06-20 19:01:00,214 [INFO] strategy: WIN: R4 KES 10 @ 1.75x → 7.34x (profit: KES +7.50, bal: KES 107.50)
+2026-06-20 19:01:06,653 [INFO] browser: Bet placed: KES 10 @ 1.75x
+2026-06-20 19:01:08,941 [INFO] strategy: LOSS: R5 KES 10 @ 1.75x → 1.00x (bal: KES 90.00)
+2026-06-20 19:01:15,302 [INFO] browser: Bet placed: KES 10 @ 1.75x
+2026-06-20 19:01:20,637 [INFO] strategy: LOSS: R6 KES 10 @ 1.75x → 1.22x (bal: KES 90.00)
+2026-06-20 19:04:19,519 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 19:04:28,921 [INFO] strategy: LOSS: R7 KES 10 @ 2.50x → 1.55x (bal: KES 10.24)
+2026-06-20 19:05:35,700 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 19:05:43,443 [INFO] strategy: LOSS: R8 KES 10 @ 2.50x → 1.43x (bal: KES 0.24)
+2026-06-20 19:05:50,221 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 19:06:31,202 [INFO] strategy: WIN: R9 KES 10 @ 2.50x → 10.80x (profit: KES +15.00, bal: KES 115.00)
+2026-06-20 19:06:39,372 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 19:06:51,418 [INFO] strategy: LOSS: R10 KES 10 @ 2.50x → 2.02x (bal: KES 90.00)
+2026-06-20 19:06:58,357 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 19:07:08,576 [INFO] strategy: LOSS: R11 KES 10 @ 2.50x → 1.75x (bal: KES 90.00)
+2026-06-20 19:07:15,290 [INFO] browser: Bet placed: KES 10 @ 1.75x
+2026-06-20 19:07:17,596 [INFO] strategy: LOSS: R12 KES 10 @ 1.75x → 1.03x (bal: KES 90.00)
+2026-06-20 19:18:13,077 [ERROR] browser: Bet placement failed: Message: element click intercepted: Element <input type="number" class="css-10zyika"> is not clickable at point (436, 97). Other element would receive the click: <div style="margin: auto; padding-bottom: 20px; max-width: 450px;">...</div>
+  (Session info: chrome=148.0.7778.178); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementclickinterceptedexception
+Stacktrace:
+#0 0x571959d5e16a <unknown>
+#1 0x57195975b6b9 <unknown>
+#2 0x5719597b657b <unknown>
+#3 0x5719597b4662 <unknown>
+#4 0x5719597b204c <unknown>
+#5 0x5719597b1147 <unknown>
+#6 0x5719597a5142 <unknown>
+#7 0x5719597a4a87 <unknown>
+#8 0x5719597f7cbf <unknown>
+#9 0x5719597a3222 <unknown>
+#10 0x5719597a4011 <unknown>
+#11 0x571959d23a0b <unknown>
+#12 0x571959d2692d <unknown>
+#13 0x571959d10948 <unknown>
+#14 0x571959d274c0 <unknown>
+#15 0x571959cf7560 <unknown>
+#16 0x571959d4add8 <unknown>
+#17 0x571959d4af75 <unknown>
+#18 0x571959d5cbce <unknown>
+#19 0x7ee2c9e9caa4 <unknown>
+#20 0x7ee2c9f29c6c <unknown>
+
+2026-06-20 19:18:20,512 [ERROR] browser: Bet placement failed: Message: element click intercepted: Element <input type="number" class="css-10zyika"> is not clickable at point (436, 97). Other element would receive the click: <div style="margin: auto; padding-bottom: 20px; max-width: 450px;">...</div>
+  (Session info: chrome=148.0.7778.178); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementclickinterceptedexception
+Stacktrace:
+#0 0x571959d5e16a <unknown>
+#1 0x57195975b6b9 <unknown>
+#2 0x5719597b657b <unknown>
+#3 0x5719597b4662 <unknown>
+#4 0x5719597b204c <unknown>
+#5 0x5719597b1147 <unknown>
+#6 0x5719597a5142 <unknown>
+#7 0x5719597a4a87 <unknown>
+#8 0x5719597f7cbf <unknown>
+#9 0x5719597a3222 <unknown>
+#10 0x5719597a4011 <unknown>
+#11 0x571959d23a0b <unknown>
+#12 0x571959d2692d <unknown>
+#13 0x571959d10948 <unknown>
+#14 0x571959d274c0 <unknown>
+#15 0x571959cf7560 <unknown>
+#16 0x571959d4add8 <unknown>
+#17 0x571959d4af75 <unknown>
+#18 0x571959d5cbce <unknown>
+#19 0x7ee2c9e9caa4 <unknown>
+#20 0x7ee2c9f29c6c <unknown>
+
+2026-06-20 19:18:29,351 [INFO] browser: Bet placed: KES 10 @ 1.50x
+2026-06-20 19:18:37,872 [INFO] strategy: WIN: R13 KES 10 @ 1.50x → 5.01x (profit: KES +5.00, bal: KES 43.24)
+2026-06-20 19:18:59,742 [INFO] browser: Bet placed: KES 10 @ 1.50x
+2026-06-20 19:18:59,983 [INFO] strategy: WIN: R14 KES 10 @ 1.50x → 1.88x (profit: KES +5.00, bal: KES 48.24)
+2026-06-20 19:19:16,831 [INFO] browser: Bet placed: KES 10 @ 1.50x
+2026-06-20 19:19:17,212 [INFO] strategy: LOSS: R15 KES 10 @ 1.50x → 1.41x (bal: KES 23.24)
+2026-06-20 19:19:31,862 [INFO] browser: Bet placed: KES 10 @ 1.50x
+2026-06-20 19:20:07,123 [INFO] strategy: WIN: R16 KES 10 @ 1.50x → 17.85x (profit: KES +5.00, bal: KES 28.24)
+2026-06-20 19:20:28,165 [INFO] browser: Bet placed: KES 10 @ 1.50x
+2026-06-20 19:20:43,095 [INFO] strategy: WIN: R17 KES 10 @ 1.50x → 5.36x (profit: KES +5.00, bal: KES 33.24)
+2026-06-20 19:21:04,612 [INFO] browser: Bet placed: KES 10 @ 1.50x
+2026-06-20 19:21:15,764 [INFO] strategy: WIN: R18 KES 10 @ 1.50x → 4.30x (profit: KES +5.00, bal: KES 38.24)
+2026-06-20 19:21:33,183 [INFO] browser: Bet placed: KES 10 @ 1.60x
+2026-06-20 19:21:33,635 [INFO] strategy: LOSS: R19 KES 10 @ 1.60x → 1.18x (bal: KES 28.24)
+2026-06-20 19:21:49,464 [INFO] browser: Bet placed: KES 10 @ 2.50x
+2026-06-20 19:21:50,040 [INFO] strategy: LOSS: R20 KES 10 @ 2.50x → 1.60x (bal: KES 18.24)
+2026-06-20 19:22:01,565 [INFO] browser: Bet placed: KES 10 @ 1.35x
+2026-06-20 19:22:01,965 [INFO] strategy: LOSS: R21 KES 10 @ 1.35x → 1.25x (bal: KES 90.00)
+2026-06-20 19:22:15,182 [INFO] browser: Bet placed: KES 10 @ 1.25x
+2026-06-20 19:22:46,008 [INFO] strategy: WIN: R22 KES 10 @ 1.25x → 12.83x (profit: KES +2.50, bal: KES 40.24)
+2026-06-20 19:23:03,973 [INFO] browser: Bet placed: KES 10 @ 5.00x
+2026-06-20 19:23:04,334 [INFO] strategy: LOSS: R23 KES 10 @ 5.00x → 1.81x (bal: KES 17.74)
+2026-06-20 19:23:31,256 [INFO] browser: Bet placed: KES 10 @ 1.25x
+2026-06-20 19:23:31,795 [INFO] strategy: WIN: R24 KES 10 @ 1.25x → 2.13x (profit: KES +2.50, bal: KES 32.74)
+2026-06-20 19:23:40,629 [INFO] browser: Bet placed: KES 10 @ 1.60x
+2026-06-20 19:23:41,052 [INFO] strategy: LOSS: R25 KES 10 @ 1.60x → 1.07x (bal: KES 90.00)
+2026-06-20 19:24:26,799 [INFO] browser: Bet placed: KES 10 @ 1.35x
+2026-06-20 19:24:39,953 [INFO] strategy: WIN: R26 KES 10 @ 1.35x → 2.06x (profit: KES +3.50, bal: KES 13.74)
+2026-06-20 19:24:46,501 [INFO] browser: Bet placed: KES 10 @ 1.35x
+2026-06-20 19:24:50,144 [INFO] strategy: LOSS: R27 KES 10 @ 1.35x → 1.11x (bal: KES 90.00)
+2026-06-20 20:05:26,929 [WARNING] urllib3.connectionpool: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=33863): Failed to establish a new connection: [Errno 111] Connection refused")': /session/647d0b5011e93e83215574eca1eda868
+2026-06-20 20:05:26,939 [WARNING] urllib3.connectionpool: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=33863): Failed to establish a new connection: [Errno 111] Connection refused")': /session/647d0b5011e93e83215574eca1eda868
+2026-06-20 20:05:26,940 [WARNING] urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=33863): Failed to establish a new connection: [Errno 111] Connection refused")': /session/647d0b5011e93e83215574eca1eda868
+2026-06-20 20:05:26,978 [INFO] browser: Browser quit

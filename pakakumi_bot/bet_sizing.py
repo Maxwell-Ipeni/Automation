@@ -16,34 +16,28 @@ class QuantumKellySizer:
     def optimal_fraction(self, target: float, market_confidence: float,
                          regime_bias: float, momentum: float,
                          coherence: float, consecutive_losses: int,
-                         consecutive_wins: int) -> float:
-        p_base = hash_utils.theoretical_win_probability(target)
-        q_base = 1.0 - p_base
-        b = target - 1.0
-        kelly = (p_base * b - q_base) / b if b > 0 else 0.0
-
-        coh_boost = max(0, coherence - 0.3) * 0.5
-        confidence_scalar = 1.0 + coh_boost
-
-        regime_mult = 1.0 + regime_bias * 0.3
-        momentum_adj = 1.0 + momentum * 0.2
-
-        effective_kelly = max(0.0, kelly + coherence * 0.02)
-        fraction = effective_kelly * regime_mult * momentum_adj * confidence_scalar
-        fraction = max(0.0, min(config.MAX_BET_PERCENT, fraction))
-
-        return fraction
+                         consecutive_wins: int,
+                         predicted_prob: float = None) -> float:
+        if predicted_prob is not None:
+            q = 1.0 - predicted_prob
+            b = (1.0 - config.HOUSE_EDGE) * target - 1.0
+            kelly = (predicted_prob * b - q) / b if b > 0 else 0.0
+        else:
+            kelly = hash_utils.kelly_fraction(target)
+        return max(0.0, kelly)
 
     def compute_bet(self, balance: float, target: float,
                     market_confidence: float, regime_bias: float,
                     momentum: float, coherence: float,
-                    consecutive_losses: int, consecutive_wins: int) -> tuple:
+                    consecutive_losses: int, consecutive_wins: int,
+                    predicted_prob: float = None) -> tuple:
         self.update_peak(balance)
         fraction = self.optimal_fraction(
             target, market_confidence, regime_bias, momentum,
-            coherence, consecutive_losses, consecutive_wins
+            coherence, consecutive_losses, consecutive_wins,
+            predicted_prob=predicted_prob,
         )
-        amount = max(config.MIN_BET, min(balance * fraction, config.MAX_BET))
+        amount = max(0, balance * fraction)
         return amount, fraction
 
 

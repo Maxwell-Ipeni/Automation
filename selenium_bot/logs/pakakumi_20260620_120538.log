@@ -1,0 +1,13 @@
+2026-06-20 12:05:49,285 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-20 12:05:49,301 [INFO] WDM: ====== WebDriver manager ======
+2026-06-20 12:05:49,726 [INFO] WDM: Get LATEST chromedriver version for google-chrome
+2026-06-20 12:05:50,019 [INFO] WDM: There is no [linux64] chromedriver "148.0.7778.178" for browser google-chrome "148.0.7778" in cache
+2026-06-20 12:05:50,077 [INFO] WDM: There is no [linux64] chromedriver "148.0.7778.178" for browser google-chrome "148.0.7778" in cache
+2026-06-20 12:05:50,077 [INFO] WDM: Get LATEST chromedriver version for google-chrome
+2026-06-20 12:05:50,719 [INFO] WDM: WebDriver version 148.0.7778.178 selected
+2026-06-20 12:05:50,732 [INFO] WDM: Modern chrome version https://storage.googleapis.com/chrome-for-testing-public/148.0.7778.178/linux64/chromedriver-linux64.zip
+2026-06-20 12:05:50,733 [INFO] WDM: About to download new driver from https://storage.googleapis.com/chrome-for-testing-public/148.0.7778.178/linux64/chromedriver-linux64.zip
+2026-06-20 12:05:51,161 [INFO] WDM: Driver downloading response is 200
+2026-06-20 12:05:54,751 [INFO] WDM: Driver has been saved in cache [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178]
+2026-06-20 12:05:57,552 [INFO] browser: Browser started
+2026-06-20 12:06:07,950 [INFO] browser: Browser quit

@@ -1,6 +1,12 @@
 import time
 import re
 import logging
+
+try:
+    import msgpack
+except ImportError:
+    msgpack = None
+
 from playwright.sync_api import sync_playwright
 
 import config
@@ -29,6 +35,9 @@ class BrowserManager:
                 "--no-sandbox",
                 "--disable-blink-features=AutomationControlled",
                 "--disable-features=IsolateOrigins,site-per-process",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-software-rasterizer",
             ],
         )
         self.context = self.browser.new_context(
@@ -44,6 +53,33 @@ class BrowserManager:
         self.page.add_init_script("""
             Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
             Object.defineProperty(navigator, 'plugins', { get: () => [1,2,3] });
+            
+            // JS-level WS interception as fallback
+            window.__ws_log = [];
+            const _origWS = window.WebSocket;
+            window.WebSocket = function(url, protocols) {
+                const ws = new _origWS(url, protocols);
+                ws.addEventListener('message', function(e) {
+                    try {
+                        let data = e.data;
+                        if (data instanceof ArrayBuffer) data = new Uint8Array(data);
+                        if (data instanceof Uint8Array) {
+                            let arr = [];
+                            for (let i = 0; i < data.length; i++) arr.push(data[i]);
+                            window.__ws_log.push({t: Date.now(), d: arr, b: true});
+                        } else {
+                            window.__ws_log.push({t: Date.now(), d: data, b: false});
+                        }
+                        if (window.__ws_log.length > 200) window.__ws_log.shift();
+                    } catch(err) {}
+                });
+                return ws;
+            };
+            window.WebSocket.prototype = _origWS.prototype;
+            window.WebSocket.CONNECTING = _origWS.CONNECTING;
+            window.WebSocket.OPEN = _origWS.OPEN;
+            window.WebSocket.CLOSING = _origWS.CLOSING;
+            window.WebSocket.CLOSED = _origWS.CLOSED;
         """)
         self._setup_ws_interception()
         logger.info("Browser launched (headless=%s)", self.headless)
@@ -53,20 +89,71 @@ class BrowserManager:
         self.close()
 
     def _setup_ws_interception(self):
+        self._ws_active_connections = []
+
         def on_ws(ws):
-            self.ws_connections.append(ws)
-            ws.on("framesent", lambda f: self._handle_frame(f, "sent"))
-            ws.on("framereceived", lambda f: self._handle_frame(f, "recv"))
+            logger.info("WebSocket OPEN: %s", ws.url)
+            ws._is_active = True
+            self._ws_active_connections.append(ws)
+            # Mark old connections as inactive (only latest matters)
+            while len(self._ws_active_connections) > 1:
+                old_ws = self._ws_active_connections.pop(0)
+                old_ws._is_active = False
+                logger.info("Deactivated old WS connection: %s", old_ws.url)
+
+            def handle_all(event_name, f):
+                if not getattr(ws, '_is_active', True):
+                    return
+                try:
+                    # In Playwright 1.60+, frame IS the raw bytes directly
+                    data = f if isinstance(f, bytes) else (f.encode('utf-8') if isinstance(f, str) else b'')
+                    if not data:
+                        logger.debug("WS %s: empty frame", event_name)
+                        return
+
+                    # Log raw frame info for debugging
+                    logger.debug("WS %s raw bytes: len=%d first_hex=%s", event_name, len(data), data[:20].hex())
+
+                    # Try MessagePack decode first, then JSON, then raw bytes
+                    payload = None
+                    if msgpack:
+                        try:
+                            decoded = msgpack.unpackb(data, raw=False)
+                            if decoded:
+                                import json
+                                payload = json.dumps(decoded)
+                                logger.info("WS %s msgpack: %s", event_name, payload[:300])
+                        except Exception as e:
+                            try:
+                                payload = data.decode('utf-8', errors='replace')
+                                if payload.strip():
+                                    logger.info("WS %s utf8: %s", event_name, payload[:300])
+                            except:
+                                logger.debug("WS %s: could not decode", event_name)
+                    else:
+                        payload = data.decode('utf-8', errors='replace')
+
+                    if self._ws_handler and payload:
+                        self._ws_handler(payload)
+                except Exception as exc:
+                    logger.warning("WS handle error (%s): %s", event_name, exc)
+
+            ws.on("framesent", lambda f: handle_all("sent", f))
+            ws.on("framereceived", lambda f: handle_all("recv", f))
+            ws.on("close", lambda: logger.info("WebSocket CLOSED: %s", ws.url))
+            ws.on("socketerror", lambda e: logger.warning("WebSocket ERROR: %s", e))
 
         self.page.on("websocket", on_ws)
 
     def _handle_frame(self, frame, direction):
         try:
-            payload = frame.text
-        except AttributeError:
-            return
+            payload = getattr(frame, 'text', None) or getattr(frame, 'payload', None) or ''
+            if not payload:
+                return
+            if isinstance(payload, bytes):
+                payload = payload.decode('utf-8', errors='replace')
         except Exception as exc:
-            logger.warning("WS frame error: %s", exc)
+            logger.warning("WS frame parse error: %s", exc)
             return
         if payload and self._ws_handler:
             self._ws_handler(payload)
@@ -78,24 +165,38 @@ class BrowserManager:
         self.page.goto(config.URL, wait_until="domcontentloaded")
         self.page.wait_for_timeout(3000)
 
+    def poll_js_ws(self) -> list:
+        try:
+            msgs = self.page.evaluate("() => { const m = window.__ws_log || []; window.__ws_log = []; return m; }")
+            return msgs or []
+        except Exception as e:
+            logger.debug("poll_js_ws error: %s", e)
+            return []
+
     def login(self):
         try:
             resp = self.page.request.post(
                 "https://api.pakakumi.com/auth/login",
                 data={"phone": f"+254{self.phone[-9:]}", "password": self.password},
             )
-            if resp.status == 200:
-                logger.info("API login OK — %s", resp.json().get("username", "?"))
-            else:
-                logger.warning("API login status=%s body=%s", resp.status, resp.text()[:200])
+            if resp.status != 200:
+                logger.error("Login failed: status=%s %s", resp.status, resp.text()[:200])
+                return False
 
-            self.page.goto(config.URL, wait_until="domcontentloaded")
-            self.page.wait_for_timeout(5000)
+            logger.info("API login OK — %s", resp.json().get("username", "?"))
             self._dismiss_popups()
-            logger.info("Login flow complete")
+            logger.info("Login flow complete — reloading page to re-establish WS")
+            ws_count_before = len(self.ws_connections)
+            self.page.reload(wait_until="domcontentloaded")
+            self.page.wait_for_timeout(5000)
+            logger.info("After reload: WS connections before=%d, after=%d",
+                        ws_count_before, len(self.ws_connections))
+            self._dismiss_popups()
+            return True
 
         except Exception as e:
             logger.error("Login error: %s", e)
+            return False
 
     def _dismiss_popups(self):
         for _ in range(3):

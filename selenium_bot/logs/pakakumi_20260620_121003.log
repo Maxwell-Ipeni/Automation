@@ -1,0 +1,6 @@
+2026-06-20 12:10:14,761 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-20 12:10:14,763 [INFO] WDM: ====== WebDriver manager ======
+2026-06-20 12:10:14,816 [INFO] WDM: Driver [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178/chromedriver-linux64/chromedriver] found in cache by browser version
+2026-06-20 12:10:15,482 [INFO] browser: Browser started
+2026-06-20 12:11:06,970 [ERROR] browser: Phone input not found
+2026-06-20 12:11:07,094 [INFO] browser: Browser quit

@@ -1,5 +1,6 @@
 import math
 import random
+import config
 
 
 class QuantumAnnealingOptimizer:
@@ -50,7 +51,7 @@ class QuantumAnnealingOptimizer:
     def _simulate(self, params: dict) -> float:
         if len(self.data) < 20:
             return 0.0
-        balance = 1000.0
+        balance = config.STARTING_BALANCE
         wins = 0
         losses = 0
         peak = balance
@@ -74,7 +75,7 @@ class QuantumAnnealingOptimizer:
             if crash >= 20.0:
                 skipped += 1
                 continue
-            bet = max(10, min(balance * bet_pct, 3000))
+            bet = max(config.MIN_BET, min(balance * bet_pct, config.MAX_BET))
             if balance < bet:
                 break
             if crash >= target:

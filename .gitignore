@@ -1,0 +1,10 @@
+pakakumi_bot/logs/*.log
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+session_state.json
+*.png
+data/

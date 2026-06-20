@@ -7,6 +7,45 @@ E_INT = 2 ** 52
 MAX_52 = 2 ** 52
 
 
+def _safe_bustabit_crash(hash_hex: str) -> float:
+    """Bustabit v1/v2 crash formula with division-by-zero guard."""
+    try:
+        prefix = int(hash_hex[:13], 16)
+        denom = E - prefix
+        if denom == 0:
+            return 1.00
+        result = math.floor((100.0 * E - prefix) / denom) / 100.0
+        return max(1.00, result)
+    except (ValueError, ZeroDivisionError):
+        return 1.00
+
+
+def _safe_bustabit_v2_crash(hash_hex: str) -> float:
+    """Bustabit v2 crash formula with division-by-zero guard."""
+    try:
+        prefix = int(hash_hex[:13], 16)
+        denom = 1.0 - prefix / E
+        if denom <= 0:
+            return 1.00
+        result = math.floor(99.0 / denom) / 100.0
+        return max(1.00, result)
+    except (ValueError, ZeroDivisionError):
+        return 1.00
+
+
+def _safe_stake_crash(hash_hex: str) -> float:
+    """Stake crash formula with overflow guard."""
+    try:
+        raw = int(hash_hex[:8], 16)
+        divisor = raw + 1
+        if divisor == 0:
+            return 1.00
+        val = (2**32 / divisor) * 0.99 * 100
+        return max(1.00, math.floor(val) / 100.0)
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return 1.00
+
+
 def compute_hmac_hash(server_seed: str, client_seed: str, nonce: int) -> str:
     message = f"{client_seed}:{nonce}"
     return hmac.new(
@@ -17,6 +56,8 @@ def compute_hmac_hash(server_seed: str, client_seed: str, nonce: int) -> str:
 
 
 def divisible_by(hash_hex: str, mod: int) -> bool:
+    if not hash_hex or mod <= 0:
+        return False
     val = 0
     o = len(hash_hex) % 4
     for i in range(o - 4 if o > 0 else 0, len(hash_hex), 4):
@@ -41,8 +82,7 @@ FORMULAS[FORMULA_BUSTABIT_V1] = {
     "mod": 101,
     "bits": 52,
     "fn": lambda hash_hex: (
-        1.00 if divisible_by(hash_hex[:8], 101) else
-        math.floor((100.0 * E - int(hash_hex[:13], 16)) / (E - int(hash_hex[:13], 16))) / 100.0
+        1.00 if divisible_by(hash_hex[:8], 101) else _safe_bustabit_crash(hash_hex)
     ),
 }
 
@@ -52,8 +92,7 @@ FORMULAS[FORMULA_BUSTABIT_V2] = {
     "mod": 101,
     "bits": 52,
     "fn": lambda hash_hex: (
-        1.00 if divisible_by(hash_hex[:8], 101) else
-        math.floor(99.0 / (1.0 - int(hash_hex[:13], 16) / E)) / 100.0
+        1.00 if divisible_by(hash_hex[:8], 101) else _safe_bustabit_v2_crash(hash_hex)
     ),
 }
 
@@ -62,9 +101,7 @@ FORMULAS[FORMULA_STAKE] = {
     "hmac": True,
     "mod": None,
     "bits": 32,
-    "fn": lambda hash_hex: max(1.00, math.floor(
-        (2**32 / (int(hash_hex[:8], 16) + 1)) * 0.99 * 100
-    ) / 100.0),
+    "fn": lambda hash_hex: _safe_stake_crash(hash_hex),
 }
 
 FORMULAS[FORMULA_ROOBET] = {
@@ -73,8 +110,7 @@ FORMULAS[FORMULA_ROOBET] = {
     "mod": 20,
     "bits": 52,
     "fn": lambda hash_hex: (
-        1.00 if divisible_by(hash_hex, 20) else
-        math.floor((100.0 * E - int(hash_hex[:13], 16)) / (E - int(hash_hex[:13], 16))) / 100.0
+        1.00 if divisible_by(hash_hex, 20) else _safe_bustabit_crash(hash_hex)
     ),
 }
 
@@ -84,8 +120,7 @@ FORMULAS[FORMULA_GENERIC_52] = {
     "mod": 101,
     "bits": 52,
     "fn": lambda hash_hex: (
-        1.00 if divisible_by(hash_hex[:8], 101) else
-        math.floor((100.0 * E - int(hash_hex[:13], 16)) / (E - int(hash_hex[:13], 16))) / 100.0
+        1.00 if divisible_by(hash_hex[:8], 101) else _safe_bustabit_crash(hash_hex)
     ),
 }
 
@@ -145,35 +180,58 @@ def crash_point_from_hash(hash_hex):
 
 
 def theoretical_win_probability(target: float) -> float:
+    """
+    True probability P(crash >= target) without house edge.
+    For a provably fair crash game, this is 1/target (for t >= 1).
+    """
+    if target <= 1.0:
+        return 1.0
+    return 1.0 / target
+
+
+def betting_win_probability(target: float) -> float:
+    """
+    Effective probability including house edge.
+    This is what the player faces when betting.
+    """
     if target <= 1.0:
         return 1.0
     return 0.99 / target
 
 
 def kelly_fraction(target: float) -> float:
-    p = theoretical_win_probability(target)
+    """
+    Optimal Kelly bet fraction.
+    Uses betting probability (0.99/t) and ADJUSTED odds (with house edge).
+    """
+    p = betting_win_probability(target)  # 0.99/t (player's actual probability)
     q = 1.0 - p
-    b = target - 1.0
-    if b <= 0:
+    net_b = 0.99 * target - 1.0
+    if net_b <= 0:
         return 0.0
-    f = (p * b - q) / b
+    f = (p * net_b - q) / net_b
     return max(0.0, f)
 
 
 def streak_probability(target: float, n_losses: int) -> float:
-    q = 1.0 - theoretical_win_probability(target)
+    """Probability of n consecutive losses when betting at target."""
+    q = 1.0 - betting_win_probability(target)
     return q ** n_losses
 
 
 def expected_max_consecutive_losses(target: float, n_rounds: int) -> float:
-    q = 1.0 - theoretical_win_probability(target)
+    """Expected maximum consecutive losses in n rounds."""
+    q = 1.0 - betting_win_probability(target)
     if q >= 1:
         return float("inf")
-    return math.log(n_rounds * (1 - q), 1 / q) if q < 1 else float("inf")
+    if q <= 0.0001:
+        return 0.0
+    return math.log(n_rounds * (1 - q), 1 / q)
 
 
 def win_probability_with_bayesian_update(target: float, prior_wins: int,
                                           prior_losses: int) -> float:
+    """Bayesian posterior win probability with flat prior."""
     prior_p = theoretical_win_probability(target)
     prior_n = max(prior_wins + prior_losses, 1)
     prior_weight = prior_n * 0.1

@@ -1,9 +1,0 @@
-2026-06-18 13:31:45,156 [INFO] browser: Browser launched (headless=False)
-2026-06-18 13:31:54,171 [INFO] browser: Clicked login link
-2026-06-18 13:31:54,855 [INFO] browser: Filled phone
-2026-06-18 13:31:54,897 [INFO] browser: Filled password
-2026-06-18 13:31:55,321 [INFO] browser: Clicked submit
-2026-06-18 13:33:53,732 [ERROR] asyncio: Task was destroyed but it is pending!
-task: <Task pending name='Task-22' coro=<Page.wait_for_timeout() done, defined at /tmp/pakakumi_venv/lib/python3.12/site-packages/playwright/_impl/_page.py:1126> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[SyncBase._sync.<locals>.<lambda>() at /tmp/pakakumi_venv/lib/python3.12/site-packages/playwright/_impl/_sync_base.py:111, ProtocolCallback.__init__.<locals>.cb() at /tmp/pakakumi_venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:230]>
-2026-06-18 13:33:53,732 [ERROR] asyncio: Task was destroyed but it is pending!
-task: <Task pending name='Task-23' coro=<BrowserContext.close() running at /tmp/pakakumi_venv/lib/python3.12/site-packages/playwright/_impl/_browser_context.py:571> cb=[SyncBase._sync.<locals>.<lambda>() at /tmp/pakakumi_venv/lib/python3.12/site-packages/playwright/_impl/_sync_base.py:111]>

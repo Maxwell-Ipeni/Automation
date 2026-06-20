@@ -1,4 +1,6 @@
 import math
+import os
+from collections import deque
 import config
 import hash_utils
 
@@ -119,7 +121,7 @@ class DistributionAnalyzer:
 
     def streak_analysis(self, target: float = None) -> dict:
         if target is None:
-            target = config.CASHOUT_TARGET
+            target = 1.5
         data = self.crash_history
         if not data:
             return {}
@@ -155,3 +157,194 @@ class DistributionAnalyzer:
             "prob_of_worst_streak": prob_worst,
             "anomalous": prob_worst < 0.001,
         }
+
+    def extreme_value_analysis(self, threshold: float = 10.0) -> dict:
+        data = self.crash_history
+        if len(data) < 20:
+            return {
+                "threshold": threshold,
+                "n_exceedances": 0,
+                "shape_parameter": 0.0,
+                "scale_parameter": 0.0,
+                "prob_exceed_10x": 0.0,
+                "return_level_100": 0.0,
+                "insufficient_data": True,
+            }
+
+        pot_data = [c for c in data if c >= threshold]
+        n_exc = len(pot_data)
+        n_total = len(data)
+
+        if n_exc < 3:
+            return {
+                "threshold": threshold,
+                "n_exceedances": n_exc,
+                "shape_parameter": 0.0,
+                "scale_parameter": 0.0,
+                "prob_exceed_10x": n_exc / n_total,
+                "return_level_100": 0.0,
+                "insufficient_exceedances": True,
+            }
+
+        exc_mean = sum(pot_data) / n_exc
+        exc_std_sq = sum((c - exc_mean) ** 2 for c in pot_data) / n_exc
+        exc_std = math.sqrt(exc_std_sq) if exc_std_sq > 0 else 1.0
+
+        u = threshold
+        beta = 0.5 * exc_std
+        xi = 0.1 * (exc_mean - u) / exc_std if exc_std > 0 else 0.0
+        xi = max(-0.5, min(0.5, xi))
+
+        prob_exceed_10 = n_exc / n_total
+        if xi > 0.01:
+            z = 1 + xi * (10.0 - u) / beta
+            if z > 0:
+                prob_exceed_10 = prob_exceed_10 * (z ** (-1.0 / xi))
+            else:
+                prob_exceed_10 = 0.0
+        elif xi < -0.01:
+            z = 1 + xi * (10.0 - u) / beta
+            if z > 0:
+                prob_exceed_10 = prob_exceed_10 * (z ** (-1.0 / xi))
+            else:
+                prob_exceed_10 = 1.0
+
+        return_level_100 = threshold
+        if xi > 0.01 and beta > 0:
+            return_level_100 = u + (beta / xi) * (((100.0 * n_total / n_exc) ** xi) - 1)
+            return_level_100 = max(threshold, return_level_100)
+
+        return {
+            "threshold": threshold,
+            "n_exceedances": n_exc,
+            "exceedance_rate": round(n_exc / n_total, 4),
+            "shape_parameter": round(xi, 4),
+            "scale_parameter": round(beta, 4),
+            "prob_exceed_10x": round(prob_exceed_10, 4),
+            "return_level_100": round(return_level_100, 2),
+            "heavy_tail": xi > 0.1,
+            "sample_size": n_total,
+        }
+
+    def save_state(self, db_path: str = "data/pakakumi_state.db") -> None:
+        """Save distribution analyzer state to database."""
+        from persistence import safe_write
+        import json
+        safe_write(
+            db_path, "distribution_state",
+            {
+                "crash_history": json.dumps([float(c) for c in self.crash_history]),
+                "bins": json.dumps({str(k): list(v) for k, v in self.bins.items()}),
+            }
+        )
+
+    def load_state(self, db_path: str = "data/pakakumi_state.db") -> bool:
+        """Load distribution analyzer state from database."""
+        from persistence import safe_read
+        import json
+        result = safe_read(db_path, "distribution_state", ["crash_history", "bins"])
+        if not result:
+            return False
+        try:
+            self.crash_history = json.loads(result["crash_history"])
+            self.bins = {float(k): tuple(v) for k, v in json.loads(result["bins"]).items()}
+            return True
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(f"Could not load distribution state: {e}")
+            return False
+
+
+class CalibrationMonitor:
+    def __init__(self, window: int = 100):
+        self.window = window
+        self._buffer: dict = {}
+
+    def record(self, target: float, predicted_prob: float, won: bool):
+        if target not in self._buffer:
+            self._buffer[target] = deque(maxlen=self.window)
+        self._buffer[target].append({"pred": predicted_prob, "won": won})
+
+    def get_calibration(self, target: float) -> dict:
+        buf = self._buffer.get(target, [])
+        n = len(buf)
+        if n < 10:
+            return {"n_samples": n, "calibration_error": 0.0, "drift_detected": False}
+
+        mean_pred = sum(r["pred"] for r in buf) / n
+        mean_actual = sum(1 for r in buf if r["won"]) / n
+        cal_error = mean_pred - mean_actual
+        drift = abs(cal_error) > 0.10
+
+        return {
+            "n_samples": n,
+            "mean_predicted": round(mean_pred, 4),
+            "mean_actual": round(mean_actual, 4),
+            "calibration_error": round(cal_error, 4),
+            "drift_detected": drift,
+            "over_confident": cal_error > 0.05,
+            "under_confident": cal_error < -0.05,
+        }
+
+    def get_all_calibrations(self) -> dict:
+        return {t: self.get_calibration(t) for t in self._buffer}
+
+    def get_drift_targets(self) -> list:
+        return [
+            t for t, cal in self.get_all_calibrations().items()
+            if cal.get("drift_detected", False)
+        ]
+
+    def save_state(self, db_path: str = None) -> None:
+        """Save calibration monitor state to database."""
+        import config as _config
+        if db_path is None:
+            db_path = _config.STATE_DB_PATH
+        import json
+        with _config.get_state_connection(db_path) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS calibration_state (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    buffer TEXT NOT NULL,
+                    window INTEGER NOT NULL,
+                    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            buffer_serializable = {
+                str(t): [{"pred": float(r["pred"]), "won": bool(r["won"])} for r in deque_list]
+                for t, deque_list in self._buffer.items()
+            }
+            buffer_json = json.dumps(buffer_serializable)
+            conn.execute("""
+                INSERT OR REPLACE INTO calibration_state (id, buffer, window)
+                VALUES (1, ?, ?)
+            """, (buffer_json, self.window))
+            conn.commit()
+
+    def load_state(self, db_path: str = None) -> bool:
+        """Load calibration monitor state from database."""
+        import config as _config
+        if db_path is None:
+            db_path = _config.STATE_DB_PATH
+        if not os.path.exists(db_path):
+            return False
+        import json
+        try:
+            with _config.get_state_connection(db_path) as conn:
+                cursor = conn.execute(
+                    "SELECT buffer, window FROM calibration_state WHERE id = 1"
+                )
+                row = cursor.fetchone()
+                if not row:
+                    return False
+                buffer_data = json.loads(row[0])
+                self.window = row[1]
+                self._buffer = {
+                    float(t): deque(records, maxlen=self.window)
+                    for t, records in buffer_data.items()
+                }
+                return True
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(f"Could not load calibration state: {e}")
+            return False

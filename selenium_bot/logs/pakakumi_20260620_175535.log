@@ -1,0 +1,22 @@
+2026-06-20 17:55:46,496 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-20 17:55:46,587 [INFO] WDM: ====== WebDriver manager ======
+2026-06-20 17:55:46,751 [INFO] WDM: Driver [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178/chromedriver-linux64/chromedriver] found in cache by browser version
+2026-06-20 17:55:47,650 [INFO] browser: Browser started
+2026-06-20 17:56:13,920 [INFO] browser: Login successful
+2026-06-20 17:56:20,548 [INFO] browser: Bet placed: KES 10 @ 1.20x
+2026-06-20 17:57:02,857 [INFO] strategy: WIN: R1 KES 10 @ 1.20x → 14.29x (profit: KES +2.00, bal: KES 155.24)
+2026-06-20 17:57:20,190 [INFO] browser: Bet placed: KES 10 @ 10.00x
+2026-06-20 17:57:50,252 [INFO] strategy: WIN: R2 KES 10 @ 10.00x → 10.44x (profit: KES +90.00, bal: KES 233.24)
+2026-06-20 17:58:34,398 [INFO] browser: Bet placed: KES 10 @ 10.00x
+2026-06-20 17:58:34,870 [INFO] strategy: LOSS: R3 KES 10 @ 10.00x → 5.94x (bal: KES 135.24)
+2026-06-20 17:58:49,850 [INFO] browser: Bet placed: KES 10 @ 10.00x
+2026-06-20 17:58:50,415 [INFO] strategy: LOSS: R4 KES 10 @ 10.00x → 1.46x (bal: KES 125.24)
+2026-06-20 17:59:05,730 [INFO] browser: Bet placed: KES 10 @ 10.00x
+2026-06-20 17:59:06,239 [INFO] strategy: LOSS: R5 KES 10 @ 10.00x → 1.59x (bal: KES 115.24)
+2026-06-20 17:59:33,423 [INFO] browser: Bet placed: KES 10 @ 10.00x
+2026-06-20 17:59:33,974 [INFO] strategy: LOSS: R6 KES 10 @ 10.00x → 3.23x (bal: KES 105.24)
+2026-06-20 17:59:41,797 [INFO] browser: Bet placed: KES 10 @ 10.00x
+2026-06-20 17:59:42,278 [WARNING] urllib3.connectionpool: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=36873): Failed to establish a new connection: [Errno 111] Connection refused")': /session/5178a0938286c5492b92ca681725d6e0
+2026-06-20 17:59:42,282 [WARNING] urllib3.connectionpool: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=36873): Failed to establish a new connection: [Errno 111] Connection refused")': /session/5178a0938286c5492b92ca681725d6e0
+2026-06-20 17:59:42,283 [WARNING] urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=36873): Failed to establish a new connection: [Errno 111] Connection refused")': /session/5178a0938286c5492b92ca681725d6e0
+2026-06-20 17:59:42,287 [INFO] browser: Browser quit

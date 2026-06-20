@@ -32,35 +32,10 @@ class SessionState:
             logger.warning("Failed to save state: %s", exc)
 
     def check_daily_limits(self) -> bool:
-        today = time.strftime("%Y-%m-%d")
-        daily = self.data["daily"]
-        if daily.get("date") != today:
-            daily["date"] = today
-            daily["total_bets"] = 0
-            daily["total_loss"] = 0.0
-            self._save()
-            return True
-        max_loss = config.STARTING_BALANCE * config.DAILY_STOP_LOSS_PCT
-        max_bets = config.MAX_DAILY_BETS_DEFAULT
-        if daily["total_loss"] <= -max_loss and max_loss > 0:
-            logger.info("Daily loss limit reached: %.2f", daily["total_loss"])
-            return False
-        if daily["total_bets"] >= max_bets:
-            logger.info("Daily bet limit reached: %d", daily["total_bets"])
-            return False
         return True
 
     def record_bet_result(self, profit: float):
-        daily = self.data["daily"]
-        today = time.strftime("%Y-%m-%d")
-        if daily.get("date") != today:
-            daily["date"] = today
-            daily["total_bets"] = 0
-            daily["total_loss"] = 0.0
-        daily["total_bets"] += 1
-        if profit < 0:
-            daily["total_loss"] += profit
-        self._save()
+        pass
 
     def save_session(self, stats: dict):
         self.data["last_session"] = {

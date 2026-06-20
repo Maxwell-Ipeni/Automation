@@ -1,0 +1,9 @@
+2026-06-20 12:33:16,932 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-20 12:33:16,934 [INFO] WDM: ====== WebDriver manager ======
+2026-06-20 12:33:16,969 [INFO] WDM: Driver [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178/chromedriver-linux64/chromedriver] found in cache by browser version
+2026-06-20 12:33:17,892 [INFO] browser: Browser started
+2026-06-20 12:34:40,685 [INFO] browser: Login successful
+2026-06-20 13:12:05,017 [WARNING] urllib3.connectionpool: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=54697): Failed to establish a new connection: [Errno 111] Connection refused")': /session/4fd96afef0009a4e983cfbef7c7c7f1c
+2026-06-20 13:12:05,025 [WARNING] urllib3.connectionpool: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=54697): Failed to establish a new connection: [Errno 111] Connection refused")': /session/4fd96afef0009a4e983cfbef7c7c7f1c
+2026-06-20 13:12:05,027 [WARNING] urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=54697): Failed to establish a new connection: [Errno 111] Connection refused")': /session/4fd96afef0009a4e983cfbef7c7c7f1c
+2026-06-20 13:12:05,029 [INFO] browser: Browser quit

@@ -1,6 +1,0 @@
-2026-06-18 14:18:03,990 [INFO] browser: Browser launched (headless=True)
-2026-06-18 14:18:12,933 [INFO] browser: Clicked login link
-2026-06-18 14:18:13,572 [INFO] browser: Filled phone
-2026-06-18 14:18:13,598 [INFO] browser: Filled password
-2026-06-18 14:18:14,031 [INFO] browser: Clicked submit
-2026-06-18 14:18:18,733 [INFO] browser: Login flow complete

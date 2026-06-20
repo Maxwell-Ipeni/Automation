@@ -1,0 +1,5 @@
+2026-06-20 13:10:24,341 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-20 13:10:24,343 [INFO] WDM: ====== WebDriver manager ======
+2026-06-20 13:10:24,823 [INFO] WDM: Driver [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178/chromedriver-linux64/chromedriver] found in cache by browser version
+2026-06-20 13:10:26,255 [INFO] browser: Browser started
+2026-06-20 13:11:50,965 [INFO] browser: Login successful

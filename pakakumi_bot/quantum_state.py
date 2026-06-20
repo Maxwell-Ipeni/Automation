@@ -1,6 +1,9 @@
+import os
+import sqlite3
 import math
 import random
 import statistics
+import json
 
 import numpy as np
 
@@ -128,6 +131,44 @@ class QuantumMarketState:
             "regime_bias": round(float(self.regime_bias()), 4),
             "observed_regime": self.observe(),
         }
+
+    def save_state(self, db_path: str = "data/pakakumi_state.db") -> None:
+        """Save quantum state to database for persistence across sessions."""
+        from persistence import safe_write
+        amplitudes_json = json.dumps([
+            {"real": float(a.real), "imag": float(a.imag)}
+            for a in self.amplitudes
+        ])
+        entropy_json = json.dumps([float(x) for x in self.entropy_history])
+        coherence_json = json.dumps([float(x) for x in self.coherence_history])
+        safe_write(
+            db_path, "quantum_state",
+            {
+                "amplitudes": amplitudes_json,
+                "entropy_history": entropy_json,
+                "coherence_history": coherence_json,
+            }
+        )
+
+    def load_state(self, db_path: str = "data/pakakumi_state.db") -> bool:
+        """Load quantum state from database. Returns True if state was loaded."""
+        from persistence import safe_read
+        result = safe_read(db_path, "quantum_state",
+                          ["amplitudes", "entropy_history", "coherence_history"])
+        if not result:
+            return False
+        try:
+            amplitudes_data = json.loads(result["amplitudes"])
+            self.amplitudes = np.array([
+                complex(d["real"], d["imag"]) for d in amplitudes_data
+            ], dtype=complex)
+            self.entropy_history = json.loads(result["entropy_history"])
+            self.coherence_history = json.loads(result["coherence_history"])
+            return True
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(f"Could not load quantum state: {e}")
+            return False
 
 
 class AmplitudeEstimation:

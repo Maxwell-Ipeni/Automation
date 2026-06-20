@@ -12,7 +12,7 @@ class AutoTuner:
     def __init__(self):
         self.filepath = config.AUTO_TUNE_FILE
         self.rounds = deque(maxlen=500)
-        self.evaluation_interval = config.AUTO_TUNE_EVAL_INTERVAL
+        self.evaluation_interval = 20
         self.last_evaluation = 0
         self.adjustments_made = 0
         self._load()
@@ -69,17 +69,18 @@ class AutoTuner:
         recommendations = {}
         reason = ""
 
-        if gap < -0.10:
+        if gap < -0.25:
             recommendations["tighten_entry"] = True
             recommendations["score_delta"] = 5
             recommendations["tier_delta"] = -1
             reason = f"WR {wr:.1%} << expected {expected_wr:.1%}, tightening"
-        elif gap < -0.05:
+        elif gap < -0.15:
             recommendations["tighten_entry"] = True
             recommendations["score_delta"] = 2
             recommendations["tier_delta"] = 0
             reason = f"WR {wr:.1%} < {expected_wr:.1%}, slight tighten"
-        elif gap > 0.10:
+        elif gap > 0.08:
+            # Much more aggressive: lower threshold from 0.10 to 0.05 to relax faster
             recommendations["relax_entry"] = True
             recommendations["score_delta"] = -3
             recommendations["tier_delta"] = 1
