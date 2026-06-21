@@ -21,7 +21,7 @@ class FeatureEngine:
     """
 
     MIN_HISTORY = 10
-    N_FEATURES = 12
+    N_FEATURES = 17
 
     @staticmethod
     def _mean(arr):
@@ -59,24 +59,27 @@ class FeatureEngine:
         if n < cls.MIN_HISTORY:
             return [0.0] * cls.N_FEATURES
 
-        s10 = history[-10:]
-        s20 = history[-20:] if n >= 20 else history
-        s30 = history[-30:] if n >= 30 else history
-        s50 = history[-50:] if n >= 50 else history
+        log_history = [math.log(v) if v > 0 else 0.0 for v in history]
+        s10 = log_history[-10:]
+        s20 = log_history[-20:] if n >= 20 else log_history
+        s30 = log_history[-30:] if n >= 30 else log_history
+        s50 = log_history[-50:] if n >= 50 else log_history
 
         vol_short = cls._std(s10)
         vol_long = cls._std(s50) if len(s50) >= 10 else vol_short
         mean_short = cls._mean(s10)
         mean_long = cls._mean(s50) if len(s50) >= 10 else mean_short
 
-        m5 = cls._mean(history[-5:])
-        prev = history[-20:-5] if n >= 20 else history[:5]
+        m5 = cls._mean(log_history[-5:])
+        prev = log_history[-20:-5] if n >= 20 else log_history[:5]
         m_prev = cls._mean(prev) if prev else m5
 
-        autocorr = cls._corr(history[-20:-1], history[-19:]) if n >= 21 else 0.0
+        autocorr = cls._corr(s20[:-1], s20[1:]) if len(s20) >= 3 else 0.0
 
-        hi_20 = sum(1 for v in s20 if v >= 2.0) / len(s20)
-        mid_20 = sum(1 for v in s20 if v >= 1.42) / len(s20)
+        hi_20 = sum(1 for v in s20 if v >= math.log(2.0)) / len(s20)
+        mid_20 = sum(1 for v in s20 if v >= math.log(1.42)) / len(s20)
+
+        lo_20 = sum(1 for v in s20 if v <= math.log(1.2)) / len(s20)
 
         skew = 0.0
         if len(s30) >= 5:
@@ -85,38 +88,60 @@ class FeatureEngine:
             s3 = cls._std(s30) ** 3
             skew = m3 / s3 if s3 > 1e-8 else 0.0
 
-        p75 = cls._percentile(history, 75)
-        p25 = cls._percentile(history, 25)
-        tail_ratio = p75 / max(p25, 0.001)
+        p75 = cls._percentile(s20, 75)
+        p25 = cls._percentile(s20, 25)
+        tail_ratio = p75 - p25
 
         vol_of_vol = 0.0
         if n >= 30:
-            blocks = [history[i:i+5] for i in range(0, min(30, n - 4), 5)]
+            blocks = [log_history[i:i+5] for i in range(0, min(30, n - 4), 5)]
             block_stds = [cls._std(b) for b in blocks if len(b) >= 3]
             vol_of_vol = cls._std(block_stds) if block_stds else 0.0
 
         lookback = min(n, 100)
         decay_weights = [math.exp(-i * 0.1) for i in range(lookback)][::-1]
-        recent_big = [1.0 if history[-lookback + i] >= 1.5 else 0.0 for i in range(lookback)]
+        recent_big = [1.0 if log_history[-lookback + i] >= math.log(1.5) else 0.0 for i in range(lookback)]
         total_w = sum(decay_weights)
         decayed_big_rate = sum(w * b for w, b in zip(decay_weights, recent_big)) / total_w if total_w > 0 else 0.0
 
+        streak_low = 0
+        for v in reversed(log_history):
+            if v <= math.log(1.2):
+                streak_low += 1
+            else:
+                break
+        streak_high = 0
+        for v in reversed(log_history):
+            if v >= math.log(2.0):
+                streak_high += 1
+            else:
+                break
+
+        vol_ratio = vol_short / max(vol_long, 1e-8)
+        trend_ratio = mean_short / max(mean_long, 1e-8)
+        momentum = m5 / max(m_prev, 1e-8)
+
         features = [
-            vol_short / max(vol_long, 1e-8),     # 0: vol ratio
-            mean_short / max(mean_long, 1e-8),    # 1: trend ratio
-            m5 / max(m_prev, 1e-8),               # 2: momentum
-            min(vol_short, 10.0),                 # 3: short vol
-            min(vol_long, 10.0),                  # 4: long vol
-            autocorr,                             # 5: lag-1 autocorrelation
-            hi_20,                                # 6: freq >= 2.0x
-            mid_20,                               # 7: freq >= 1.42x
-            min(skew, 5.0),                       # 8: skewness
-            min(tail_ratio, 10.0),                # 9: tail ratio
-            min(vol_of_vol, 5.0),                 # 10: vol clustering
-            decayed_big_rate,                     # 11: decayed big-crash rate
+            min(vol_ratio, 5.0),              # 0: vol ratio (log-scale normalized)
+            min(max(trend_ratio, 0.5), 3.0), # 1: trend ratio
+            min(max(momentum, 0.5), 3.0),    # 2: momentum
+            min(vol_short, 3.0),              # 3: short vol
+            min(vol_long, 3.0),               # 4: long vol
+            autocorr,                         # 5: lag-1 autocorrelation
+            hi_20,                           # 6: freq >= 2.0x (log >= 0.693)
+            mid_20,                          # 7: freq >= 1.42x (log >= 0.357)
+            lo_20,                           # 8: freq <= 1.2x (log <= 0.182) — NEW
+            min(skew, 5.0),                  # 9: skewness
+            min(tail_ratio, 3.0),            # 10: IQR (more robust than p75/p25 ratio)
+            min(vol_of_vol, 2.0),            # 11: vol clustering
+            decayed_big_rate,                # 12: decayed big-crash rate
+            min(streak_low, 15),             # 13: consecutive low crashes — NEW
+            min(streak_high, 15),            # 14: consecutive high crashes — NEW
+            log_history[-1],                 # 15: last log-crash value (level) — NEW
+            log_history[-2] if n >= 2 else log_history[-1],  # 16: 2nd last — NEW
         ]
 
-        return [0.0 if math.isnan(v) else v for v in features]
+        return [0.0 if math.isnan(v) or math.isinf(v) else v for v in features]
 
 
 # =============================================================================
@@ -280,6 +305,12 @@ class CrashPredictor:
         }
 
         self._feature_cache: Optional[list] = None
+        self._last_pred_target: Optional[float] = None
+        self._last_qp: float = 0.0
+        self._calibration_correct: int = 0
+        self._calibration_total: int = 0
+        self._cal_buffers: Dict[float, deque] = {t: deque(maxlen=50) for t in config.TARGET_GRID}
+        self._cal_scaling: Dict[float, tuple] = {t: (1.0, 0.0) for t in config.TARGET_GRID}
 
     def add_crash(self, value: float):
         self.crash_history.append(value)
@@ -301,12 +332,88 @@ class CrashPredictor:
         model = self._models.get(target)
         if model is None or model.updates < self.QUANT_MIN_UPDATES:
             return self.theoretical_p(target)
-        qp = model.predict(self._feature_cache)
+        qp_raw = model.predict(self._feature_cache)
         theo = self.theoretical_p(target)
-        # Deviation grows slowly with data: ±2.7% at 30 up, ±5% at 100, ±11% at 500, ±16% at 1000
-        max_dev = min(0.30, 0.005 * math.sqrt(model.updates))
-        qp = max(0.001, theo + max(-max_dev, min(max_dev, qp - theo)))
-        return qp
+
+        # Platt scaling: adjust qp based on recent calibration history
+        a, b = self._cal_scaling.get(target, (1.0, 0.0))
+        if self._cal_buffers[target]:
+            # Calibrate: map raw qp through Platt params (sigmoid(a*logit + b))
+            # qp_raw is sigmoid(logit), so logit = log(qp_raw / (1-qp_raw))
+            try:
+                raw_logit = math.log(qp_raw / (1.0 - qp_raw + 1e-8) + 1e-8)
+                calibrated_logit = a * raw_logit + b
+                qp_cal = 1.0 / (1.0 + math.exp(-calibrated_logit))
+                qp_cal = max(0.001, min(0.999, qp_cal))
+            except (ValueError, OverflowError):
+                qp_cal = qp_raw
+        else:
+            qp_cal = qp_raw
+
+        confidence = min(1.0, model.updates / 200.0)
+        return theo + confidence * (qp_cal - theo)
+
+    def _update_platt_scaling(self, target: float):
+        """Update Platt scaling params from calibration buffer using SGD on logistic."""
+        buf = self._cal_buffers[target]
+        if len(buf) < 10:
+            return
+        qp_vals = [p for p, w in buf]
+        won_vals = [w for p, w in buf]
+        a, b = self._cal_scaling[target]
+
+        for qp, won in zip(qp_vals, won_vals):
+            try:
+                raw_logit = math.log(qp / (1.0 - qp + 1e-8) + 1e-8)
+                calibrated_logit = a * raw_logit + b
+                pred_prob = 1.0 / (1.0 + math.exp(-calibrated_logit))
+                error = pred_prob - won
+                lr = 0.01
+                a -= lr * error * raw_logit
+                b -= lr * error
+            except (ValueError, OverflowError):
+                pass
+
+        a = max(0.1, min(5.0, a))
+        b = max(-3.0, min(3.0, b))
+        self._cal_scaling[target] = (a, b)
+
+    def _record_calibration(self, target: float, qp: float, won: bool):
+        """Record quant_prob and outcome to calibration buffer."""
+        buf = self._cal_buffers[target]
+        buf.append((qp, float(won)))
+        if len(buf) >= 20 and len(buf) % 10 == 0:
+            self._update_platt_scaling(target)
+
+    def get_volatility_regime(self) -> tuple:
+        """Return (std_log, regime_label) from last 20 log-crashes.
+
+        High vol → big crashes recently → reduce target cap.
+        Low vol → mostly small busts → allow higher targets.
+        """
+        if len(self.crash_history) < 10:
+            return 0.5, "unknown"
+        log_hist = [math.log(v) for v in list(self.crash_history)[-20:]]
+        mean = sum(log_hist) / len(log_hist)
+        variance = sum((x - mean) ** 2 for x in log_hist) / len(log_hist)
+        std_log = math.sqrt(variance)
+        if std_log > 0.6:
+            return std_log, "high"
+        elif std_log > 0.35:
+            return std_log, "medium"
+        else:
+            return std_log, "low"
+
+    def get_volatility_target_cap(self) -> float:
+        """Return max target to bet based on current volatility regime."""
+        _, regime = self.get_volatility_regime()
+        if regime == "high":
+            return 2.0
+        elif regime == "medium":
+            return 2.5
+        elif regime == "low":
+            return 3.0
+        return 3.0
 
     def _compute_target_metrics(self, min_t: float, max_t: float) -> dict:
         if len(self.crash_history) < 5:
@@ -320,7 +427,7 @@ class CrashPredictor:
             tp = qp
             if self._models[t].updates >= 3:
                 tp = self.thompson.prob_exceed(t) if self.thompson._total > 5 else qp
-                ts_w = max(0.35, min(0.45, 30.0 / max(self.thompson._total, 1)))
+                ts_w = max(0.05, min(0.30, self.thompson._total / 500.0))
                 blended = (1 - ts_w) * qp + ts_w * tp
             else:
                 blended = qp
@@ -387,20 +494,28 @@ class CrashPredictor:
         ts_target = self.thompson.sample_target()
         ts_ev = metrics[ts_target]["ev"] if ts_target in metrics else -999
 
-        # Thompson exploration: ~20% of the time, sample from Thompson's
-        # posterior instead of greedily picking the highest EV.
-        # Only explore when Thompson's choice has non-negative EV.
-        positive = {t: m for t, m in metrics.items() if m["ev"] > 0}
-        if positive:
-            if random.random() < 0.20 and ts_ev >= 0:
+        # Volatility-regime target cap: in high-vol regimes, limit to safer targets
+        vol_cap = self.get_volatility_target_cap()
+        capped_positive = {t: m for t, m in metrics.items() if m["ev"] > 0 and t <= vol_cap}
+
+        # Target selection: prefer capped targets, Thompson-explore if within cap
+        if capped_positive:
+            if random.random() < 0.10 and ts_ev >= 0 and ts_target <= vol_cap:
                 best_t = ts_target
             else:
-                best_t = max(positive, key=lambda t: positive[t]["ev"])
+                best_t = max(capped_positive, key=lambda t: capped_positive[t]["ev"])
         else:
+            # No positive-EV targets within vol cap — pick best from all (don't skip)
             best_t = max(metrics, key=lambda t: metrics[t]["ev"])
 
         best_m = metrics[best_t]
         model_conf = sum(m.weight_norm for m in self._models.values()) / max(len(self._models), 1)
+        self._last_pred_target = best_t
+        self._last_qp = best_m["quant_p"]
+
+        accuracy = (self._calibration_correct / self._calibration_total
+                    if self._calibration_total > 0 else 0.0)
+        vol_std, vol_regime = self.get_volatility_regime()
 
         return {
             "target": best_t,
@@ -416,10 +531,18 @@ class CrashPredictor:
             "model_updates": self._models[best_t].updates,
             "model_confidence": round(model_conf, 4),
             "targets_evaluated": len(metrics),
+            "rolling_accuracy": round(accuracy, 4),
+            "volatility_regime": vol_regime,
+            "vol_cap": vol_cap,
         }
 
     def record_outcome(self, target: float, crash_value: float):
         won = crash_value >= target
+        if self._last_pred_target is not None:
+            self._calibration_total += 1
+            if crash_value >= self._last_pred_target:
+                self._calibration_correct += 1
+            self._record_calibration(self._last_pred_target, self._last_qp, won)
         self.thompson.update(target, won)
         if self.thompson._total > config.THOMPSON_WINDOW:
             self.thompson.decay()
@@ -432,26 +555,27 @@ class CrashPredictor:
         self.add_crash(crash_value)
 
     def record_all_targets(self, crash_value: float):
-        """Train relevant targets on a single crash, then add to history once.
+        """Train all targets on every crash, then add to history once.
 
-        Only trains targets where crash_value is within a meaningful range of
-        the target. This prevents the 10x model from learning from 1x crashes
-        (pure noise) while still training all 17 Thompson arms for the bandit.
+        Every crash outcome tells us something about every target — whether
+        the crash value exceeded it or not. The relevance window was starving
+        high-target models (5x, 10x) of training data.
         """
+        # Record calibration for the predicted target (from last predict() call)
+        if self._last_pred_target is not None:
+            self._calibration_total += 1
+            won_pred = crash_value >= self._last_pred_target
+            if won_pred:
+                self._calibration_correct += 1
+            self._record_calibration(self._last_pred_target, self._last_qp, won_pred)
         cached = self._feature_cache
         n = len(self.crash_history) + 1
         weight = min(2.0, 1.0 + 10.0 / max(n, 10))
 
-        # Relevance window: targets within [crash * 0.3, crash * 3.0]
-        lo = max(1.0, crash_value * 0.3)
-        hi = crash_value * 3.0
-
         for t in self.targets:
             won = crash_value >= t
-            # Thompson still gets ALL outcomes (unbiased per-target bandit)
             self.thompson.update(t, won)
-            # Quant model only trains on relevant targets
-            if cached is not None and lo <= t <= hi:
+            if cached is not None:
                 model = self._models.get(t)
                 if model is not None:
                     model.update(cached, float(won), weight=weight)

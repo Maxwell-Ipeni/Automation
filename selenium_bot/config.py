@@ -27,7 +27,6 @@ MAX_BET_FRACTION = 0.10  # Max fraction of bankroll per bet
 TARGET_GRID = [
     1.10, 1.15, 1.20, 1.25, 1.30, 1.35, 1.42,
     1.50, 1.60, 1.75, 1.80, 1.90, 2.00, 2.50, 3.00,
-    5.00, 10.00,
 ]
 
 # Absolute floor for min target (dynamic value will be >= this)

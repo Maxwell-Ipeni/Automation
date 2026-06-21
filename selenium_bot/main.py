@@ -254,7 +254,7 @@ def main():
                     p(f"  Result: {stats['wins']}W/{stats['losses']}L | "
                       f"P/L: KES {stats['profit']:+.2f} ({stats['profit_pct']:+.1f}%)")
 
-                    strategy.balance = config.STARTING_BALANCE + max(0, strategy.balance - strategy.session_start_balance)
+                    strategy.balance = strategy.balance  # keep compounding — no reset
                     session_id = db.start_session(strategy.balance)
                     strategy.session_id = session_id
                     strategy.start_session()
@@ -320,7 +320,8 @@ def main():
                             samples = pred.get('samples', 0)
                             p(f"  [TRAINING] Would bet KES {int(amount):,} @ {target_val:.2f}x  "
                               f"(EV={ev:+.2%}, qp={qp:.1%}, tp={tp:.1%}, theo={thp:.1%}, "
-                              f"mc={mc:.2f}, up={mu}, samples={samples})")
+                              f"mc={mc:.2f}, up={mu}, acc={pred.get('rolling_accuracy', 0):.1%}, "
+                              f"vol={pred.get('volatility_regime', '?')}, cap={pred.get('vol_cap', 0):.1f}x)")
                         time.sleep(8)
                         continue
 
@@ -330,7 +331,8 @@ def main():
                         strategy.active_bet = (r_id, amount, target, target)
                         browser._bet_placed_at = time.time()
                         p(f"  [BET] R{r_id}: KES {int(amount):,} @ {target:.2f}x  "
-                          f"(EV={ev:+.2%}, qp={qp:.1%}, tp={tp:.1%}, mc={mc:.2f}, up={mu})")
+                          f"(EV={ev:+.2%}, qp={qp:.1%}, tp={tp:.1%}, mc={mc:.2f}, up={mu}, "
+                          f"acc={pred.get('rolling_accuracy', 0):.1%}, vol={pred.get('volatility_regime', '?')})")
                         stats = strategy.get_stats()
                         p(f"  Stats: {stats['wins']}W/{stats['losses']}L | "
                           f"Bal: KES {stats['balance']:.2f}")

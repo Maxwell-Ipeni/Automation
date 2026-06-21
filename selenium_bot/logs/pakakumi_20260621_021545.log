@@ -1,0 +1,15 @@
+2026-06-21 02:15:58,946 [INFO] database: Database ready: /home/mg/Projects/Pakakumi/selenium_bot/data/pakakumi.db
+2026-06-21 02:16:03,896 [INFO] WDM: ====== WebDriver manager ======
+2026-06-21 02:16:04,244 [INFO] WDM: Get LATEST chromedriver version for google-chrome
+2026-06-21 02:16:04,580 [INFO] WDM: Get LATEST chromedriver version for google-chrome
+2026-06-21 02:16:05,152 [INFO] WDM: WebDriver version 148.0.7778.178 selected
+2026-06-21 02:16:05,159 [INFO] WDM: Modern chrome version https://storage.googleapis.com/chrome-for-testing-public/148.0.7778.178/linux64/chromedriver-linux64.zip
+2026-06-21 02:16:05,159 [INFO] WDM: About to download new driver from https://storage.googleapis.com/chrome-for-testing-public/148.0.7778.178/linux64/chromedriver-linux64.zip
+2026-06-21 02:16:05,845 [INFO] WDM: Driver downloading response is 200
+2026-06-21 02:16:07,767 [INFO] WDM: Driver has been saved in cache [/home/mg/.wdm/drivers/chromedriver/linux64/148.0.7778.178]
+2026-06-21 02:16:10,265 [INFO] browser: Browser started
+2026-06-21 02:16:39,835 [INFO] browser: Login successful
+2026-06-21 02:22:04,208 [WARNING] urllib3.connectionpool: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=33713): Failed to establish a new connection: [Errno 111] Connection refused")': /session/f6797acd909b01618d37a297411b9fed
+2026-06-21 02:22:04,209 [WARNING] urllib3.connectionpool: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=33713): Failed to establish a new connection: [Errno 111] Connection refused")': /session/f6797acd909b01618d37a297411b9fed
+2026-06-21 02:22:04,210 [WARNING] urllib3.connectionpool: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=33713): Failed to establish a new connection: [Errno 111] Connection refused")': /session/f6797acd909b01618d37a297411b9fed
+2026-06-21 02:22:04,211 [INFO] browser: Browser quit
